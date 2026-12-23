@@ -16,7 +16,9 @@ npm run build
 npm run preview
 ```
 
-Vercel uses the settings in `vercel.json` to build the site from the repository root and serve the `dist` output. The site includes About, Skills, Projects, My Games, and Contact sections.
+Vercel uses the settings in `vercel.json` to build the site from the repository root and serve the `dist` output. The page runs through Human OS and Karcha, the websites, highlights, working together, about and contact.
+
+Light and dark follow the device until the visitor picks one (`src/theme.js`). Scroll animation lives in `src/motion.js` and switches off for people who prefer reduced motion. App screenshots in `public/work` use sample data, in a light and a dark version.
 
 ## Names Sudoku
 

@@ -16,7 +16,7 @@ function initialConfig() {
 const emptyNotes = () => Array.from({ length: 36 }, () => []);
 const timeLabel = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
-export default function SudokuGame() {
+export default function SudokuGame({ themeSwitch }) {
   const [config, setConfig] = useState(initialConfig);
   const { level, seed } = config;
   const game = useMemo(() => makePuzzle(level, seed), [level, seed]);
@@ -145,7 +145,7 @@ export default function SudokuGame() {
       <a className="sudoku-skip" href="#sudoku-board">Skip to puzzle</a>
       <header className="sudoku-header">
         <a className="sudoku-brand" href="/">MP<span>.</span> <small>/ MY GAMES</small></a>
-        <a className="sudoku-home" href="/#games">← Back to portfolio</a>
+        <div className="sudoku-header-end"><a className="sudoku-home" href="/#websites">Back to portfolio</a>{themeSwitch}</div>
       </header>
       <main className="sudoku-main">
         <div className="sudoku-intro">
