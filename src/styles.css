@@ -219,20 +219,11 @@ a:focus-visible, button:focus-visible, .gallery:focus-visible { outline: 3px sol
 .tile-shootly .phone { --w: clamp(150px, 16vw, 220px); position: absolute; right: max(3%, calc(50% - 540px)); top: 44px; }
 .tile-trupthi { --tile: #143f32; --tile-text: #fbfcf5; --link: #dbe8a4; }
 .tile-trupthi .phone { --w: min(300px, 68%); }
-.tile-yaws { --tile: #0c0b08; --tile-text: #f7f1e1; --link: #e0b93e; }
-.tile-yaws .browser { width: 118%; flex: none; margin-top: 24px; margin-left: 32%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 30px 60px -20px #000; }
 .tile-idcard { --tile: #dfeafb; --tile-text: #1d1d1f; }
 .tile-idcard .browser { width: 150%; flex: none; margin: 24px 0 0 -62%; }
-.tile-sudoku { --tile: var(--card); --tile-text: var(--text); --link: #0066cc; }
-:root[data-theme='dark'] .tile-sudoku { --link: #2997ff; }
-.mini-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: min(82%, 400px); margin-top: 12px; }
-.mini-board span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; background: var(--bg-soft); font-size: clamp(10px, 1.05vw, 14px); font-weight: 600; letter-spacing: -.02em; }
-.mini-board .filled { background: var(--chip); }
 @media (hover: hover) and (pointer: fine) {
   .tile:hover .browser { transform: scale(1.02); }
   .tile:hover .phone { transform: translateY(-10px); }
-  .mini-board span { transition: background .3s calc(var(--n) * 12ms), color .3s calc(var(--n) * 12ms); }
-  .tile:hover .mini-board .filled { background: var(--blue); color: #fff; }
 }
 @media (max-width: 833px) {
   .websites { padding-top: 90px; }
@@ -242,7 +233,6 @@ a:focus-visible, button:focus-visible, .gallery:focus-visible { outline: 3px sol
   .tile-copy { padding-top: 44px; }
   .tile-shootly .browser { display: none; }
   .tile-shootly .phone { --w: min(270px, 66%); position: static; }
-  .mini-board span { font-size: 12px; }
 }
 
 /* ---------- highlights ---------- */
@@ -323,7 +313,7 @@ a:focus-visible, button:focus-visible, .gallery:focus-visible { outline: 3px sol
 @media (max-width: 733px) { .about { grid-template-columns: 1fr; padding-block: 92px; } }
 
 /* ---------- contact and footer ---------- */
-.contact { padding: 150px 22px 140px; background: var(--bg-soft); text-align: center; }
+.contact { padding: 150px 22px 140px; text-align: center; }
 .contact h2 { font-size: clamp(46px, 8vw, 96px); line-height: 1.03; letter-spacing: -.04em; }
 .contact .lead { margin-top: 18px; }
 .contact .actions { gap: 12px; margin-top: 32px; }

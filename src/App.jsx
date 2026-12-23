@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import SudokuGame from './SudokuGame.jsx';
-import { makePuzzle, NAMES } from './sudoku.js';
 import { useTheme } from './theme.js';
 import { clamp, prefersStill, useReveals, useScrollProgress } from './motion.js';
 
@@ -13,17 +12,15 @@ const LINKS = {
   karcha: 'https://manohar-finance.vercel.app',
   shootly: 'https://shootly-reels.vercel.app',
   trupthi: 'https://trupthi-restaurant.vercel.app',
-  yaws: 'https://yaws-redesign-demo.vercel.app',
   idcard: 'https://id-card-generation-seven.vercel.app',
-  sudoku: '/games/sudoku',
 };
 
 const NAV = [
+  { label: 'About', href: '#about' },
   { label: 'Apps', href: '#apps' },
   { label: 'Websites', href: '#websites' },
   { label: 'Highlights', href: '#highlights' },
   { label: 'Work with me', href: '#work-with-me' },
-  { label: 'About', href: '#about' },
 ];
 
 /* ---------- small pieces ---------- */
@@ -250,8 +247,6 @@ function Tile({ id, name, line, href, action, className, children, note }) {
   );
 }
 
-const PREVIEW = makePuzzle('easy', 'portfolio-preview').puzzle;
-
 function Websites() {
   return (
     <section className="websites" id="websites" aria-labelledby="websites-title">
@@ -264,14 +259,8 @@ function Websites() {
         <Tile id="trupthi" className="tile-trupthi" name="Trupthi" line="A restaurant site with a menu of 237 dishes you can search." href={LINKS.trupthi} action="Visit the site">
           <Phone src="/work/trupthi-phone.webp" />
         </Tile>
-        <Tile id="yaws" className="tile-yaws" name="YAWS" line="A redesign concept for a creator booking platform." href={LINKS.yaws} action="Try the demo">
-          <div className="browser"><img src="/work/yaws-desktop.webp" alt="" width="1266" height="729" loading="lazy" /></div>
-        </Tile>
         <Tile id="idcard" className="tile-idcard" name="ID Card Generator" line="Fill in a form and download a finished college ID card." href={LINKS.idcard} action="Make a card">
           <div className="browser"><img src="/work/idcard-desktop.webp" alt="" width="1120" height="390" loading="lazy" /></div>
-        </Tile>
-        <Tile id="sudoku" className="tile-sudoku" name="Names Sudoku" line="The classic puzzle, played with six friends' names." href={LINKS.sudoku} action="Play a round">
-          <div className="mini-board">{PREVIEW.map((value, i) => <span key={i} className={value ? 'filled' : ''} style={{ '--n': i }}>{value ? NAMES[value - 1] : ''}</span>)}</div>
         </Tile>
       </div>
     </section>
@@ -384,7 +373,7 @@ function WorkWithMe() {
 function About() {
   return (
     <section className="about" id="about" aria-labelledby="about-title">
-      <div className="about-photo" data-reveal><img src="/manohar-pesaravai.webp" alt="Manohar Pesaravai, smiling in a dark suit and white shirt" width="1122" height="1402" loading="lazy" /></div>
+      <div className="about-photo" data-reveal><img src="/manohar-pesaravai.webp" alt="Manohar Pesaravai, smiling in a dark suit and white shirt" width="1122" height="1402" /></div>
       <div className="about-copy" data-reveal>
         <h2 className="big-title" id="about-title">Hi, I’m Manohar.</h2>
         <p>I’m a web developer based in Bengaluru, Karnataka. I build the tools I want to use every day, then keep refining them until they feel simple.</p>
@@ -417,7 +406,7 @@ function Contact() {
 function Footer({ choice, choose }) {
   return (
     <footer className="footer">
-      <p>Screens of Human OS and Karcha show sample data. YAWS is an independent redesign concept. The dosa photograph on the Trupthi site is by Rakesh Origanti, <a href="https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Peanut_Chutney.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
+      <p>Screens of Human OS and Karcha show sample data. The dosa photograph on the Trupthi site is by Rakesh Origanti, <a href="https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Peanut_Chutney.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
       <div className="footer-row">
         <p>© {new Date().getFullYear()} Manohar Pesaravai. Bengaluru, India.</p>
         <fieldset className="appearance">
@@ -445,13 +434,13 @@ function Portfolio({ theme, choice, choose }) {
       <Header theme={theme} choose={choose} />
       <main id="main">
         <Hero theme={theme} />
+        <About />
         <Statement />
         <HumanOS theme={theme} />
         <Karcha theme={theme} />
         <Websites />
         <Highlights />
         <WorkWithMe />
-        <About />
         <Contact />
       </main>
       <Footer choice={choice} choose={choose} />
