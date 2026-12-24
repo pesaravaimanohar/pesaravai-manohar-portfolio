@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,6 +63,72 @@ export function useScrollProgress(onProgress, mode = 'pin') {
     });
   }, [mode]);
   return ref;
+}
+
+/* The id of the section being read: the last one whose top has passed 40% of the screen. */
+export function useCurrentSection(ids) {
+  const [current, setCurrent] = useState(null);
+  useEffect(() => watch(() => {
+    const line = window.innerHeight * 0.4;
+    setCurrent(ids.findLast(id => document.getElementById(id)?.getBoundingClientRect().top <= line) ?? null);
+    return false;
+  }), [ids]);
+  return current;
+}
+
+/* A highlight that slides like jelly. Its two edges are separate springs: the front one is
+   quicker, so the shape stretches towards the next item and the back catches up. */
+export function useJelly(active) {
+  const pill = useRef(null);
+  const state = useRef({ left: 0, right: 0, vLeft: 0, vRight: 0, shown: false });
+  useEffect(() => {
+    const el = pill.current;
+    const item = active ? el.parentElement.querySelector(`[href="#${active}"]`) : null;
+    const s = state.current;
+    el.style.opacity = item ? 1 : 0;
+    if (!item) { s.shown = false; return undefined; }
+
+    let id = 0;
+    let last = 0;
+    let to;
+    const measure = () => { to = { left: item.offsetLeft, right: item.offsetLeft + item.offsetWidth }; };
+    const draw = () => {
+      const width = Math.max(8, s.right - s.left);
+      const stretch = width / (to.right - to.left) - 1;
+      el.style.width = `${width}px`;
+      el.style.transform = `translateX(${s.left}px) scaleY(${clamp(1 - stretch * 0.22, 0.76, 1.1)})`;
+    };
+    const land = () => { measure(); Object.assign(s, to, { vLeft: 0, vRight: 0, shown: true }); draw(); };
+    const step = now => {
+      const forward = to.left + to.right > s.left + s.right;
+      let time = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+      last = now;
+      for (; time > 0; time -= 0.004) {
+        const dt = Math.min(0.004, time);
+        const front = { k: 300, c: 18 };
+        const back = { k: 130, c: 12 };
+        const l = forward ? back : front;
+        const r = forward ? front : back;
+        s.vLeft += ((to.left - s.left) * l.k - s.vLeft * l.c) * dt;
+        s.vRight += ((to.right - s.right) * r.k - s.vRight * r.c) * dt;
+        s.left += s.vLeft * dt;
+        s.right += s.vRight * dt;
+      }
+      const resting = Math.abs(to.left - s.left) + Math.abs(to.right - s.right) < 0.2 && Math.abs(s.vLeft) + Math.abs(s.vRight) < 2;
+      if (resting) { land(); return; }
+      draw();
+      id = requestAnimationFrame(step);
+    };
+
+    measure();
+    if (!s.shown || prefersStill()) land(); else id = requestAnimationFrame(step);
+    /* Fonts loading or the window resizing moves the tabs without a change of section. */
+    const width = item.offsetWidth;
+    const resize = new ResizeObserver(() => { if (item.offsetWidth !== width || item.offsetLeft !== to.left) { cancelAnimationFrame(id); land(); } });
+    resize.observe(el.parentElement);
+    return () => { cancelAnimationFrame(id); resize.disconnect(); };
+  }, [active]);
+  return pill;
 }
 
 /* Adds .in to every [data-reveal] element the first time it is seen,

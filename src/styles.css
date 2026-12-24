@@ -82,9 +82,10 @@ a:focus-visible, button:focus-visible, .gallery:focus-visible { outline: 3px sol
 .nav { position: fixed; z-index: 50; inset: 0 0 auto; background: var(--nav); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
 .nav-row { display: flex; align-items: center; justify-content: space-between; height: 48px; padding-inline: var(--gutter); }
 .nav-name { font-size: 15px; font-weight: 600; letter-spacing: -.015em; white-space: nowrap; }
-.nav-links { display: flex; gap: 32px; font-size: 12px; letter-spacing: 0; }
-.nav-links a { padding: 14px 0; opacity: .82; transition: opacity .2s; }
-.nav-links a:hover { opacity: 1; }
+.nav-links { position: relative; display: flex; align-items: center; gap: 4px; font-size: 12px; letter-spacing: 0; }
+.nav-links a { position: relative; padding: 14px; opacity: .82; transition: opacity .2s; }
+.nav-links a:hover, .nav-links a[aria-current] { opacity: 1; }
+.nav-pill { position: absolute; top: 50%; left: 0; height: 30px; margin-top: -15px; border-radius: 99px; background: color-mix(in srgb, var(--text) 11%, transparent); opacity: 0; transition: opacity .25s; will-change: transform, width; }
 .nav-end { display: flex; align-items: center; gap: 10px; }
 .theme-switch { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 18px; }
 .theme-icons { display: grid; transition: transform .3s; }
@@ -108,6 +109,7 @@ a:focus-visible, button:focus-visible, .gallery:focus-visible { outline: 3px sol
   .is-open.nav { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .menu a { padding: 9px 0; font-size: 30px; font-weight: 600; letter-spacing: -.025em; opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .4s var(--ease-out); }
   .is-open .menu a { opacity: 1; transform: none; transition-delay: calc(.12s + var(--i) * .04s); }
+  .menu a[aria-current] { color: var(--link); }
   .menu-open body { overflow: hidden; }
 }
 

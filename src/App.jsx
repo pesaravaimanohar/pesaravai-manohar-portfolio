@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import SudokuGame from './SudokuGame.jsx';
 import { useTheme } from './theme.js';
-import { clamp, prefersStill, useReveals, useScrollProgress } from './motion.js';
+import { clamp, prefersStill, useReveals, useScrollProgress, useCurrentSection, useJelly } from './motion.js';
 
 const EMAIL = 'pesaravaimanohar.dev@gmail.com';
 const GITHUB = 'https://github.com/pesaravaimanohar';
@@ -73,7 +73,12 @@ function ThemeSwitch({ theme, choose }) {
   );
 }
 
+const SECTIONS = ['about', 'apps', 'websites', 'highlights', 'work-with-me', 'contact'];
+
 function Header({ theme, choose }) {
+  const current = useCurrentSection(SECTIONS);
+  const pill = useJelly(NAV.some(item => item.href === `#${current}`) ? current : null);
+  const here = href => (href === `#${current}` ? 'location' : undefined);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const onKey = event => { if (event.key === 'Escape') setOpen(false); };
@@ -93,7 +98,8 @@ function Header({ theme, choose }) {
       <div className="nav-row">
         <a className="nav-name" href="#top" onClick={() => setOpen(false)}>Manohar Pesaravai</a>
         <nav className="nav-links" aria-label="Main">
-          {NAV.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
+          <span className="nav-pill" ref={pill} aria-hidden="true" />
+          {NAV.map(item => <a key={item.href} href={item.href} aria-current={here(item.href)}>{item.label}</a>)}
         </nav>
         <div className="nav-end">
           <ThemeSwitch theme={theme} choose={choose} />
@@ -102,7 +108,7 @@ function Header({ theme, choose }) {
         </div>
       </div>
       <nav className="menu" id="menu" aria-label="Mobile" inert={!open}>
-        {NAV.map((item, i) => <a key={item.href} href={item.href} style={{ '--i': i }} onClick={() => setOpen(false)}>{item.label}</a>)}
+        {NAV.map((item, i) => <a key={item.href} href={item.href} aria-current={here(item.href)} style={{ '--i': i }} onClick={() => setOpen(false)}>{item.label}</a>)}
       </nav>
     </header>
   );
