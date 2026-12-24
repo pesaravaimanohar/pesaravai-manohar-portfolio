@@ -112,7 +112,7 @@ function Header({ theme, choose }) {
 
 function Hero({ theme }) {
   const ref = useScrollProgress((p, el) => {
-    el.style.setProperty('--rise', clamp(p / 0.6));
+    el.style.setProperty('--rise', clamp(p / 0.62));
     el.style.setProperty('--fan', clamp((p - 0.45) / 0.45));
   });
   return (
@@ -197,7 +197,7 @@ function HumanOS({ theme }) {
           </ol>
           <Phone className="viewer-phone">
             {HUMAN_STEPS.map((step, i) => (
-              <img key={step.id} className={`viewer-screen${i <= active ? ' is-shown' : ''}`} src={`/work/humanos-${step.id}-${theme}.webp`} alt={i === active ? step.alt : ''} aria-hidden={i !== active} width="620" height="1414" />
+              <img key={step.id} className={`viewer-screen${i <= active ? ' is-shown' : ''}${i < active ? ' is-past' : ''}`} src={`/work/humanos-${step.id}-${theme}.webp`} alt={i === active ? step.alt : ''} aria-hidden={i !== active} width="620" height="1414" />
             ))}
           </Phone>
         </div>
@@ -260,7 +260,7 @@ function Websites() {
           <Phone src="/work/trupthi-phone.webp" />
         </Tile>
         <Tile id="idcard" className="tile-idcard" name="ID Card Generator" line="Fill in a form and download a finished college ID card." href={LINKS.idcard} action="Make a card">
-          <div className="browser"><img src="/work/idcard-desktop.webp" alt="" width="1120" height="390" loading="lazy" /></div>
+          <div className="browser"><img src="/work/idcard-desktop.webp" alt="" width="1600" height="675" loading="lazy" /></div>
         </Tile>
       </div>
     </section>
@@ -289,9 +289,9 @@ function Highlights() {
       <ul className="gallery" ref={track} onScroll={update} tabIndex={0} aria-label="Engineering highlights">
         <li className="card card-split">
           <p><strong>Light and dark, everywhere.</strong> My apps and this page follow your device, or the choice you make.</p>
-          <div className="split" aria-hidden="true">
+          <div className="split" data-loop aria-hidden="true">
             <img src="/work/karcha-home-light.webp" alt="" width="620" height="1414" loading="lazy" />
-            <img src="/work/karcha-home-dark.webp" alt="" width="620" height="1414" loading="lazy" />
+            <div className="split-top"><img src="/work/karcha-home-dark.webp" alt="" width="620" height="1414" loading="lazy" /></div>
           </div>
         </li>
         <li className="card card-lock">
@@ -306,7 +306,7 @@ function Highlights() {
         </li>
         <li className="card card-sync">
           <p><strong>Ready without a signal.</strong> Karcha saves to your phone first and catches up when you are back online.</p>
-          <div className="sync" aria-hidden="true"><span>Saved on this phone</span><b /><span>Synced</span></div>
+          <div className="sync" data-loop aria-hidden="true"><span>Saved on this phone</span><b /><span>Synced</span></div>
         </li>
         <li className="card card-android">
           <p><strong>From browser to Android.</strong> Human OS and Karcha are packaged as Android apps from the same code.</p>
