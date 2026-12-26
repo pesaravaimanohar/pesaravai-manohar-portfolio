@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import SudokuGame from './SudokuGame.jsx';
 import { useTheme } from './theme.js';
-import { clamp, prefersStill, useReveals, useScrollProgress, useCurrentSection, useJelly } from './motion.js';
+import { prefersStill, useReveals, useScrollProgress, useCurrentSection, useJelly } from './motion.js';
 
 const EMAIL = 'pesaravaimanohar.dev@gmail.com';
 const GITHUB = 'https://github.com/pesaravaimanohar';
@@ -51,15 +51,8 @@ function PillLink({ href, children, label, quiet }) {
   return <a className={`pill${quiet ? ' pill-quiet' : ''}`} href={href} aria-label={label} {...(outside ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>;
 }
 
-function Phone({ src, alt = '', className = '', children, eager }) {
-  return (
-    <div className={`phone ${className}`}>
-      <div className="phone-screen">
-        {src && <img src={src} alt={alt} width="620" height="1414" loading={eager ? 'eager' : 'lazy'} />}
-        {children}
-      </div>
-    </div>
-  );
+function Phone({ src }) {
+  return <div className="phone"><div className="phone-screen"><img src={src} alt="" width="620" height="1414" loading="lazy" /></div></div>;
 }
 
 /* ---------- header ---------- */
@@ -114,66 +107,84 @@ function Header({ theme, choose }) {
   );
 }
 
-/* ---------- hero: the laptop rises as you scroll, then two phones slide out ---------- */
+/* ---------- the 3D world behind the page ---------- */
 
-function Hero({ theme }) {
-  const ref = useScrollProgress((p, el) => {
-    el.style.setProperty('--rise', clamp(p / 0.62));
-    el.style.setProperty('--fan', clamp((p - 0.45) / 0.45));
-  });
+/* One canvas stays fixed behind the page. Its camera travels as the page scrolls.
+   Three.js loads after the text, and the page falls back to pictures without WebGL. */
+function World({ theme, onFlat }) {
+  const canvas = useRef(null);
+  const world = useRef(null);
+  const latest = useRef(theme);
+  latest.current = theme;
+  useEffect(() => { world.current?.setTheme(theme); }, [theme]);
+  useEffect(() => {
+    let gone = false;
+    const nav = document.querySelector('.nav');
+    import('./world/world.js')
+      .then(({ createWorld }) => (gone ? null : createWorld({ canvas: canvas.current, theme: latest.current, still: prefersStill(), onTint: color => nav.style.setProperty('--tint', color) })))
+      .then(made => {
+        if (!made) return;
+        if (gone) { made.dispose(); return; }
+        world.current = made;
+        if (latest.current !== theme) made.setTheme(latest.current);
+        canvas.current.classList.add('is-ready');
+      })
+      .catch(error => { console.warn('The 3D view could not start, so pictures are shown instead.', error); if (!gone) onFlat(); });
+    return () => { gone = true; world.current?.dispose(); world.current = null; };
+  }, []);
+  return <canvas className="world" ref={canvas} aria-hidden="true" />;
+}
+
+/* A section with its text pinned beside a 3D desk. The desk itself is drawn by the world. */
+function Scene({ id, name, view, picture, flat, tall, pinRef, children }) {
   return (
-    <section className="hero" id="top" ref={ref} aria-labelledby="hero-title">
-      <div className="hero-pin">
-        <div className="hero-copy">
-          <h1 id="hero-title">Manohar Pesaravai</h1>
-          <p className="hero-line">Websites and apps, designed and built end to end.</p>
-          <p className="hero-sub">Web developer in Bengaluru, open to full-time roles and freelance projects.</p>
-          <div className="actions">
-            <PillLink href="#apps">See my work</PillLink>
-            <TextLink href="#contact">Get in touch</TextLink>
-          </div>
+    <section className="scene" id={id} aria-labelledby={`${id}-title`} style={{ '--tall': tall }} ref={pinRef}>
+      <div className="scene-pin">
+        <div className="scene-copy">
+          <h2 id={`${id}-title`}>{name}</h2>
+          {children}
         </div>
-        <div className="hero-stage">
-          <Phone className="hero-phone hero-phone-left" src={`/work/karcha-home-${theme}.webp`} alt="Karcha, a money tracker, showing net worth and bills" eager />
-          <div className="laptop">
-            <div className="laptop-screen"><img src={`/work/humanos-desktop-${theme}.webp`} alt="Human OS, a life dashboard, open on a laptop" width="1920" height="1200" fetchPriority="high" /></div>
-            <div className="laptop-base" aria-hidden="true" />
-          </div>
-          <Phone className="hero-phone hero-phone-right" src={`/work/humanos-today-${theme}.webp`} alt="Human OS on a phone, showing today's weight, sleep and steps" eager />
-        </div>
+        <div className="scene-view" role="img" aria-label={view}>{flat && <img src={picture} alt="" />}</div>
       </div>
     </section>
   );
 }
 
-/* ---------- statement: words light up with the scroll ---------- */
-
-const STATEMENT = 'I take a product from the first sketch to the live link. The screens people touch, the database behind them, and every small detail in between.'.split(' ');
-
-function Statement() {
-  const ref = useScrollProgress((p, el) => {
-    const words = el.querySelectorAll('.word');
-    const head = p * 1.15 * words.length;
-    words.forEach((word, i) => { word.style.opacity = prefersStill() ? 1 : 0.16 + 0.84 * clamp((head - i) / 3); });
-  });
+function Hero({ theme, flat }) {
   return (
-    <section className="statement" ref={ref} aria-label="What I do">
-      <div className="statement-pin">
-        <p><span className="sr-only">{STATEMENT.join(' ')}</span><span aria-hidden="true">{STATEMENT.map((word, i) => <span className="word" key={i}>{word} </span>)}</span></p>
+    <section className="hero" id="top" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <h1 id="hero-title">Manohar Pesaravai</h1>
+        <p className="hero-line">Websites and apps, designed and built end to end.</p>
+        <p className="hero-sub">Web developer in Bengaluru, open to full-time roles and freelance projects.</p>
+        <div className="actions">
+          <PillLink href="#apps">See my work</PillLink>
+          <TextLink href="#contact">Get in touch</TextLink>
+        </div>
       </div>
+      <div className="scene-view" role="img" aria-label="A desk with a laptop and two phones, running Human OS and Karcha">{flat && <img src={`/work/humanos-desktop-${theme}.webp`} alt="" />}</div>
     </section>
+  );
+}
+
+function About({ flat }) {
+  return (
+    <Scene id="about" name="Hi, I’m Manohar." view="A framed portrait of Manohar in a dark suit and white shirt, standing on a walnut desk" picture="/manohar-pesaravai.webp" flat={flat} tall={1.7}>
+      <p>I’m a web developer based in Bengaluru, Karnataka. I build the tools I want to use every day, then keep refining them until they feel simple.</p>
+      <p>That habit gave me Human OS and Karcha. I bring the same care to a team’s product or a business’s first website.</p>
+    </Scene>
   );
 }
 
 /* ---------- Human OS: one phone, three screens ---------- */
 
 const HUMAN_STEPS = [
-  { id: 'today', title: 'Your whole day, on one screen.', text: 'Weight, sleep, steps, food and habits sit together as widgets you can rearrange.', alt: 'The Today screen in Human OS' },
-  { id: 'fitness', title: 'Log a meal in seconds.', text: 'Calories, protein, carbs, fat and water update as you add them, with a separate tab for training.', alt: 'The Fitness screen in Human OS, with calories and water' },
-  { id: 'habits', title: 'Habits that keep their streak.', text: 'Check off the day, then look back by week, month or year to see what stuck.', alt: 'The Habits screen in Human OS, with five habits done' },
+  { id: 'today', title: 'Your whole day, on one screen.', text: 'Weight, sleep, steps, food and habits sit together as widgets you can rearrange.' },
+  { id: 'fitness', title: 'Log a meal in seconds.', text: 'Calories, protein, carbs, fat and water update as you add them, with a separate tab for training.' },
+  { id: 'habits', title: 'Habits that keep their streak.', text: 'Check off the day, then look back by week, month or year to see what stuck.' },
 ];
 
-function HumanOS({ theme }) {
+function HumanOS({ theme, flat }) {
   const [active, setActive] = useState(0);
   const ref = useScrollProgress(p => setActive(Math.min(2, Math.floor(p * 3))));
   const jump = index => {
@@ -182,94 +193,59 @@ function HumanOS({ theme }) {
     window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * ((index + 0.5) / 3), behavior: prefersStill() ? 'auto' : 'smooth' });
   };
   return (
-    <section className="human" id="apps" aria-labelledby="human-title">
-      <div className="section-head" data-reveal>
-        <h2 id="human-title">Human OS</h2>
-        <p className="lead">One place for your day, body and mind.</p>
-        <div className="actions">
-          <PillLink href={LINKS.humanos} label="Open Human OS">Open the app</PillLink>
-          <TextLink href={mail('A question about Human OS')}>Ask how I built it</TextLink>
-        </div>
+    <Scene id="apps" name="Human OS" view={`A phone inside three activity rings, showing the ${HUMAN_STEPS[active].id} screen of Human OS`} picture={`/work/humanos-${HUMAN_STEPS[active].id}-${theme}.webp`} flat={flat} tall={3.6} pinRef={ref}>
+      <p className="lead">One place for your day, body and mind.</p>
+      <ol className="steps">
+        {HUMAN_STEPS.map((step, i) => (
+          <li key={step.id} className={i === active ? 'is-active' : ''}>
+            <button type="button" aria-current={i === active ? 'step' : undefined} onClick={() => jump(i)}>{step.title}</button>
+            <div className="step-text"><p>{step.text}</p></div>
+          </li>
+        ))}
+      </ol>
+      <div className="actions">
+        <PillLink href={LINKS.humanos} label="Open Human OS">Open the app</PillLink>
+        <TextLink href={mail('A question about Human OS')}>Ask how I built it</TextLink>
       </div>
-      <div className="viewer" ref={ref}>
-        <div className="viewer-pin">
-          <ol className="viewer-steps">
-            {HUMAN_STEPS.map((step, i) => (
-              <li key={step.id} className={i === active ? 'is-active' : ''}>
-                <button type="button" aria-current={i === active ? 'step' : undefined} onClick={() => jump(i)}>{step.title}</button>
-                <div className="viewer-text"><p>{step.text}</p></div>
-              </li>
-            ))}
-          </ol>
-          <Phone className="viewer-phone">
-            {HUMAN_STEPS.map((step, i) => (
-              <img key={step.id} className={`viewer-screen${i <= active ? ' is-shown' : ''}${i < active ? ' is-past' : ''}`} src={`/work/humanos-${step.id}-${theme}.webp`} alt={i === active ? step.alt : ''} aria-hidden={i !== active} width="620" height="1414" />
-            ))}
-          </Phone>
-        </div>
-      </div>
-    </section>
+    </Scene>
   );
 }
 
-/* ---------- Karcha: three phones open like a hand of cards ---------- */
-
-function Karcha({ theme }) {
-  const ref = useScrollProgress((p, el) => el.style.setProperty('--open', clamp((p - 0.35) / 0.6)), 'enter');
+function Karcha({ theme, flat }) {
   return (
-    <section className="karcha" aria-labelledby="karcha-title">
-      <div className="section-head" data-reveal>
-        <h2 id="karcha-title">Karcha</h2>
-        <p className="lead">Every bill, balance and investment. Settled.</p>
-        <div className="actions"><PillLink href={LINKS.karcha} label="Open Karcha">Open the app</PillLink></div>
-      </div>
-      <div className="fan" ref={ref}>
-        <Phone className="fan-left" src={`/work/karcha-bills-${theme}.webp`} alt="Karcha bills screen, listing what is left to pay this month" />
-        <Phone className="fan-middle" src={`/work/karcha-home-${theme}.webp`} alt="Karcha home screen, showing net worth across bank, funds and stocks" />
-        <Phone className="fan-right" src={`/work/karcha-invest-${theme}.webp`} alt="Karcha invest screen, showing portfolio returns" />
-      </div>
-      <ul className="facts" data-reveal>
+    <Scene id="karcha" name="Karcha" view="Two phones showing Karcha, with rupee coins stacking up into a rising chart" picture={`/work/karcha-home-${theme}.webp`} flat={flat} tall={2.2}>
+      <p className="lead">Every bill, balance and investment. Settled.</p>
+      <ul className="facts">
         <li><strong>EMIs, rent and subscriptions</strong> in one monthly list.</li>
         <li><strong>Works offline,</strong> then syncs when you reconnect.</li>
         <li><strong>Mutual funds and stocks</strong> beside your bank balance.</li>
       </ul>
-    </section>
+      <div className="actions"><PillLink href={LINKS.karcha} label="Open Karcha">Open the app</PillLink></div>
+    </Scene>
   );
 }
 
-/* ---------- websites: product tiles ---------- */
+/* ---------- three websites, each on its own set ---------- */
 
-function Tile({ id, name, line, href, action, className, children, note }) {
+function Websites({ flat }) {
   return (
-    <article className={`tile ${className}`} aria-labelledby={`${id}-title`} data-reveal>
-      <div className="tile-copy">
-        <h3 id={`${id}-title`}>{name}</h3>
-        <p>{line}</p>
-        <div className="actions"><TextLink href={href} label={`${action}: ${name}`}>{action}</TextLink></div>
-        {note && <p className="tile-note">{note}</p>}
-      </div>
-      <a className="tile-art" href={href} tabIndex={-1} aria-hidden="true" {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>
-    </article>
-  );
-}
-
-function Websites() {
-  return (
-    <section className="websites" id="websites" aria-labelledby="websites-title">
-      <h2 className="big-title" id="websites-title" data-reveal>Websites that open the door for a business.</h2>
-      <div className="tiles">
-        <Tile id="shootly" className="tile-wide tile-shootly" name="Shootly" line="Book a local creator to film reels for your shop." href={LINKS.shootly} action="Visit the site">
-          <div className="browser"><img src="/work/shootly-desktop.webp" alt="" width="1266" height="791" loading="lazy" /></div>
-          <Phone src="/work/shootly-phone.webp" />
-        </Tile>
-        <Tile id="trupthi" className="tile-trupthi" name="Trupthi" line="A restaurant site with a menu of 237 dishes you can search." href={LINKS.trupthi} action="Visit the site">
-          <Phone src="/work/trupthi-phone.webp" />
-        </Tile>
-        <Tile id="idcard" className="tile-idcard" name="ID Card Generator" line="Fill in a form and download a finished college ID card." href={LINKS.idcard} action="Make a card">
-          <div className="browser"><img src="/work/idcard-desktop.webp" alt="" width="1600" height="675" loading="lazy" /></div>
-        </Tile>
-      </div>
-    </section>
+    <>
+      <Scene id="websites" name="Shootly" view="A phone showing Shootly, mounted in a ring light beside a clapperboard" picture="/work/shootly-phone.webp" flat={flat} tall={2}>
+        <p className="lead">Book a local creator to film reels for your shop.</p>
+        <p>Choose your kind of business, a city and a date. The first screen is the booking itself.</p>
+        <div className="actions"><PillLink href={LINKS.shootly} label="Visit the Shootly site">Visit the site</PillLink></div>
+      </Scene>
+      <Scene id="trupthi" name="Trupthi" view="A dosa on a banana leaf and brass plate, beside a phone showing the Trupthi menu" picture="/work/trupthi-phone.webp" flat={flat} tall={2}>
+        <p className="lead">A restaurant with 237 dishes, all easy to find.</p>
+        <p>Diners can search the whole menu instead of scrolling through it.</p>
+        <div className="actions"><PillLink href={LINKS.trupthi} label="Visit the Trupthi site">Visit the site</PillLink></div>
+      </Scene>
+      <Scene id="idcard" name="ID Card Generator" view="A finished college ID card swinging on a lanyard beside a stack of cards" picture="/work/idcard-face.webp" flat={flat} tall={2}>
+        <p className="lead">Fill in a form, download a finished college ID card.</p>
+        <p>Name, photo, signature and blood group fall into place on a ready design.</p>
+        <div className="actions"><PillLink href={LINKS.idcard} label="Make an ID card">Make a card</PillLink></div>
+      </Scene>
+    </>
   );
 }
 
@@ -374,20 +350,7 @@ function WorkWithMe() {
   );
 }
 
-/* ---------- about and contact ---------- */
-
-function About() {
-  return (
-    <section className="about" id="about" aria-labelledby="about-title">
-      <div className="about-photo" data-reveal><img src="/manohar-pesaravai.webp" alt="Manohar Pesaravai, smiling in a dark suit and white shirt" width="1122" height="1402" /></div>
-      <div className="about-copy" data-reveal>
-        <h2 className="big-title" id="about-title">Hi, I’m Manohar.</h2>
-        <p>I’m a web developer based in Bengaluru, Karnataka. I build the tools I want to use every day, then keep refining them until they feel simple.</p>
-        <p>That habit gave me Human OS and Karcha. I bring the same care to a team’s product or a business’s first website.</p>
-      </div>
-    </section>
-  );
-}
+/* ---------- contact ---------- */
 
 function Contact() {
   const [copied, setCopied] = useState('');
@@ -398,7 +361,7 @@ function Contact() {
   useEffect(() => { if (!copied) return; const id = setTimeout(() => setCopied(''), 4000); return () => clearTimeout(id); }, [copied]);
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title" data-reveal>Let’s build something good.</h2>
+      <h2 id="contact-title">Let’s build something good.</h2>
       <p className="lead">Tell me about the role or the website you have in mind.</p>
       <div className="actions">
         <PillLink href={mail('Hello Manohar')}>Email me</PillLink>
@@ -412,7 +375,7 @@ function Contact() {
 function Footer({ choice, choose }) {
   return (
     <footer className="footer">
-      <p>Screens of Human OS and Karcha show sample data. The dosa photograph on the Trupthi site is by Rakesh Origanti, <a href="https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Peanut_Chutney.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
+      <p>Screens of Human OS and Karcha show sample data. 3D lighting and textures are from <a href="https://polyhaven.com" target="_blank" rel="noreferrer">Poly Haven</a>. The dosa photograph on the Trupthi site is by Rakesh Origanti, <a href="https://commons.wikimedia.org/wiki/File:Plain_Dosa_with_Peanut_Chutney.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
       <div className="footer-row">
         <p>© {new Date().getFullYear()} Manohar Pesaravai. Bengaluru, India.</p>
         <fieldset className="appearance">
@@ -427,6 +390,7 @@ function Footer({ choice, choose }) {
 }
 
 function Portfolio({ theme, choice, choose }) {
+  const [flat, setFlat] = useState(false);
   useReveals();
   /* Fetch the other theme's screens once the page is idle, so switching is instant. */
   useEffect(() => {
@@ -438,13 +402,13 @@ function Portfolio({ theme, choice, choose }) {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <Header theme={theme} choose={choose} />
-      <main id="main">
-        <Hero theme={theme} />
-        <About />
-        <Statement />
-        <HumanOS theme={theme} />
-        <Karcha theme={theme} />
-        <Websites />
+      {!flat && <World theme={theme} onFlat={() => setFlat(true)} />}
+      <main id="main" className={flat ? 'is-flat' : undefined}>
+        <Hero theme={theme} flat={flat} />
+        <About flat={flat} />
+        <HumanOS theme={theme} flat={flat} />
+        <Karcha theme={theme} flat={flat} />
+        <Websites flat={flat} />
         <Highlights />
         <WorkWithMe />
         <Contact />

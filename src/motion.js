@@ -36,10 +36,8 @@ function watch(step) {
   };
 }
 
-/* Reports how far an element has scrolled, from 0 to 1.
-   'pin'  : while its first child, which is sticky, stays pinned to the top of the screen.
-   'enter': from its top entering the screen to its centre reaching the centre. */
-export function useScrollProgress(onProgress, mode = 'pin') {
+/* Reports how far a section has scrolled, from 0 to 1, while its pinned first child fills the screen. */
+export function useScrollProgress(onProgress) {
   const ref = useRef(null);
   const callback = useRef(onProgress);
   callback.current = onProgress;
@@ -50,10 +48,7 @@ export function useScrollProgress(onProgress, mode = 'pin') {
       if (!el) return false;
       const box = el.getBoundingClientRect();
       /* The pinned child keeps its height when a phone's address bar hides. window.innerHeight does not. */
-      const height = mode === 'pin' ? el.firstElementChild.offsetHeight : document.documentElement.clientHeight;
-      const target = clamp(mode === 'pin'
-        ? -box.top / Math.max(1, box.height - height)
-        : (height - box.top) / Math.max(1, height / 2 + box.height / 2));
+      const target = clamp(-box.top / Math.max(1, box.height - el.firstElementChild.offsetHeight));
       if (target === shown) return false;
       const gap = target - shown;
       const settled = shown < 0 || Math.abs(gap) < 0.0008 || prefersStill();
@@ -61,7 +56,7 @@ export function useScrollProgress(onProgress, mode = 'pin') {
       callback.current(shown, el);
       return !settled;
     });
-  }, [mode]);
+  }, []);
   return ref;
 }
 
